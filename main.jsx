@@ -218,6 +218,31 @@ function App() {
     finally { setBusy(false) }
   }
 
+  
+const downloadFile = (item) => {
+  if (!item?.result?.blob) {
+    setError('Compressed file is not available.');
+    return;
+  }
+
+  try {
+    const url = URL.createObjectURL(item.result.blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = item.result.name;
+    a.style.display = 'none';
+
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    setError(`Download failed: ${e.message || 'Unknown error'}`);
+  }
+};
+  
   const downloadZip = async () => {
     const completed = files.filter(x => x.result)
     if (!completed.length) return
